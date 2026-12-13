@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rocks & Minerals | Science Olympiad</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101522;color:#f1f5f9;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;padding:22px;
+}
+.game{width:100%;max-width:720px}
+header{text-align:center;margin:15px 0 25px}
+.logo{font-size:12px;letter-spacing:4px;color:#a3b3ce}
+h1{font-size:34px;margin:10px 0}
+.sub{color:#9caac0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat,.panel{background:#1c2638;border:1px solid #344258;border-radius:13px;padding:16px}
+.stat span{color:#9caac0;font-size:12px}
+.stat strong{display:block;font-size:25px;margin-top:7px}
+.progress{height:7px;background:#303b4d;border-radius:10px;overflow:hidden;margin:15px 0}
+#bar{height:100%;width:0;background:#65d6a2;transition:.3s}
+.panel{padding:24px}
+.tag{font-size:11px;letter-spacing:2px;color:#65d6a2}
+#question{font-size:22px;line-height:1.4;margin:18px 0}
+.options{display:grid;gap:11px}
+.option{
+ background:#26344a;border:1px solid #42516a;color:white;
+ padding:15px;text-align:left;border-radius:10px;
+ font-size:15px;cursor:pointer;transition:.15s;
+}
+.option:hover:not(:disabled){background:#344761;border-color:#65d6a2}
+.option:disabled{cursor:default}
+.correct{background:#164a3a!important;border-color:#65d6a2!important}
+.wrong{background:#572e39!important;border-color:#f47c87!important}
+#feedback{margin-top:17px;padding:15px;background:#273449;border-radius:10px;line-height:1.5;display:none}
+button.next,#restart{
+ background:#65d6a2;color:#10251d;border:0;border-radius:9px;
+ padding:13px 20px;font-weight:bold;cursor:pointer;font-size:15px;
+ margin-top:15px;width:100%;
+}
+#results{text-align:center;display:none}
+#results h2{font-size:30px}
+#finalScore{font-size:48px;color:#65d6a2;font-weight:bold}
+#review{text-align:left;margin-top:20px}
+.reviewItem{padding:12px;background:#26344a;border-radius:8px;margin:8px 0;font-size:13px}
+footer{text-align:center;color:#78879e;font-size:11px;margin-top:20px}
+@media(max-width:450px){h1{font-size:27px}.panel{padding:17px}#question{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="game">
+<header>
+ <div class="logo">SCIENCE OLYMPIAD • DIVISION C</div>
+ <h1>ROCKS & MINERALS</h1>
+ <div class="sub">The Ultimate Geology Challenge</div>
+</header>
+
+<div class="stats">
+ <div class="stat"><span>SCORE</span><strong id="score">0</strong></div>
+ <div class="stat"><span>STREAK 🔥</span><strong id="streak">0</strong></div>
+ <div class="stat"><span>QUESTION</span><strong id="number">1/25</strong></div>
+</div>
+
+<div class="progress"><div id="bar"></div></div>
+
+<div class="panel" id="quiz">
+ <div class="tag" id="category">MINERAL IDENTIFICATION</div>
+ <div id="question">Loading...</div>
+ <div class="options" id="options"></div>
+ <div id="feedback"></div>
+ <button class="next" id="next" style="display:none" onclick="nextQuestion()">NEXT QUESTION →</button>
+</div>
+
+<div class="panel" id="results">
+ <div class="tag">CHALLENGE COMPLETE</div>
+ <h2>YOUR RESULTS</h2>
+ <div id="finalScore">0</div>
+ <p id="accuracy"></p>
+ <h3 id="rank"></h3>
+ <div id="review"></div>
+ <button id="restart" onclick="restart()">PLAY AGAIN</button>
+</div>
+<footer>ROCKS & MINERALS • DIVISION C • COMPETITION MODE</footer>
+</div>
+
+<script>
+const questions=[
+{c:"Mineral Properties",q:"Which mineral has a Mohs hardness of 7?",a:["Fluorite","Quartz","Apatite","Orthoclase"],x:1,e:"Quartz has a hardness of 7 on the Mohs scale."},
+{c:"Cleavage",q:"Which mineral exhibits rhombohedral cleavage?",a:["Quartz","Calcite","Olivine","Garnet"],x:1,e:"Calcite has three directions of cleavage that produce rhombohedrons."},
+{c:"Streak",q:"Which mineral typically has a green streak?",a:["Hematite","Pyrite","Malachite","Magnetite"],x:2,e:"Malachite commonly produces a pale green streak."},
+{c:"Chemical Composition",q:"What is the chemical formula of orthoclase?",a:["NaAlSi3O8","KAlSi3O8","CaCO3","SiO2"],x:1,e:"Orthoclase is potassium feldspar: KAlSi3O8."},
+{c:"Mineral Properties",q:"What is the Mohs hardness of calcite?",a:["2","3","4","5"],x:1,e:"Calcite has a Mohs hardness of 3."},
+{c:"Magnetism",q:"Which mineral is strongly magnetic?",a:["Hematite","Magnetite","Pyrite","Galena"],x:1,e:"Magnetite is strongly attracted to a magnet."},
+{c:"Fracture",q:"Which mineral commonly displays conchoidal fracture?",a:["Quartz","Mica","Calcite","Halite"],x:0,e:"Quartz commonly breaks with curved, shell-like surfaces."},
+{c:"Metamorphic Rocks",q:"Which rock forms from the metamorphism of shale at relatively low metamorphic grade?",a:["Marble","Quartzite","Slate","Amphibolite"],x:2,e:"Shale commonly metamorphoses into slate."},
+{c:"Igneous Rocks",q:"Which mineral is abundant in peridotite?",a:["Olivine","Calcite","Gypsum","Halite"],x:0,e:"Olivine is a major mineral in ultramafic rocks."},
+{c:"Chemical Tests",q:"Which mineral effervesces in dilute hydrochloric acid?",a:["Quartz","Calcite","Feldspar","Fluorite"],x:1,e:"Calcite reacts with dilute HCl, releasing carbon dioxide."},
+{c:"Igneous Textures",q:"What does an aphanitic texture indicate?",a:["Slow cooling underground","Rapid cooling","High-pressure metamorphism","Chemical precipitation"],x:1,e:"Aphanitic textures form when magma or lava cools rapidly."},
+{c:"Silicate Structures",q:"Which silicate group has sheet-like structures?",a:["Nesosilicates","Inosilicates","Phyllosilicates","Tectosilicates"],x:2,e:"Phyllosilicates have sheet structures. Micas are examples."},
+{c:"Specific Gravity",q:"Which mineral has a specific gravity of approximately 5.2?",a:["Quartz","Hematite","Gypsum","Feldspar"],x:1,e:"Hematite has a specific gravity of approximately 5.2."},
+{c:"Silicate Structures",q:"Which mineral group has double-chain structures?",a:["Pyroxenes","Amphiboles","Olivines","Feldspars"],x:1,e:"Amphiboles are double-chain inosilicates."},
+{c:"Cleavage",q:"How many perfect cleavage directions does muscovite have?",a:["One","Two","Three","None"],x:0,e:"Muscovite has one perfect basal cleavage direction."},
+{c:"Rock Classification",q:"Which rock is foliated and commonly contains visible mica?",a:["Marble","Schist","Quartzite","Basalt"],x:1,e:"Schist is a foliated metamorphic rock with visible mineral grains."},
+{c:"Mineral Identification",q:"Which mineral has cubic cleavage?",a:["Calcite","Halite","Quartz","Olivine"],x:1,e:"Halite has three directions of cleavage at 90 degrees."},
+{c:"Mineral Properties",q:"What is the hardest mineral on the Mohs scale?",a:["Corundum","Topaz","Diamond","Quartz"],x:2,e:"Diamond is Mohs hardness 10."},
+{c:"Rock Identification",q:"Which rock is composed primarily of calcite and commonly forms through metamorphism of limestone?",a:["Slate","Marble","Gneiss","Quartzite"],x:1,e:"Marble forms from the metamorphism of limestone or dolostone."},
+{c:"Igneous Rocks",q:"Which intrusive igneous rock has a felsic composition?",a:["Peridotite","Gabbro","Granite","Basalt"],x:2,e:"Granite is a coarse-grained felsic intrusive rock."},
+{c:"Crystal Systems",q:"Which crystal system has three unequal axes, all meeting at 90 degrees?",a:["Cubic","Tetragonal","Orthorhombic","Hexagonal"],x:2,e:"Orthorhombic crystals have three unequal axes at right angles."},
+{c:"Mineral Chemistry",q:"What is the chemical formula of fluorite?",a:["CaF2","CaCO3","NaCl","Mg2SiO4"],x:0,e:"Fluorite is calcium fluoride, CaF2."},
+{c:"Rock Identification",q:"Which sedimentary rock is primarily composed of rounded gravel-sized clasts?",a:["Breccia","Conglomerate","Shale","Siltstone"],x:1,e:"Conglomerate contains rounded gravel-sized clasts."},
+{c:"Optical Properties",q:"What does pleochroism describe?",a:["Different colors when viewed from different directions","A mineral's streak","Its hardness","Its magnetic properties"],x:0,e:"Pleochroism is the change in observed color with viewing direction under polarized light."},
+{c:"Mineral Chemistry",q:"Which mineral is a sodium-calcium feldspar?",a:["Orthoclase","Plagioclase","Quartz","Muscovite"],x:1,e:"Plagioclase feldspar forms a solid-solution series from albite to anorthite."}
+];
+
+let index=0,score=0,streak=0,answered=false,history=[];
+
+function showQuestion(){
+ answered=false;
+ const q=questions[index];
+ document.getElementById("number").textContent=(index+1)+"/"+questions.length;
+ document.getElementById("score").textContent=score;
+ document.getElementById("streak").textContent=streak;
+ document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+ document.getElementById("category").textContent=q.c.toUpperCase();
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").style.display="none";
+ document.getElementById("next").style.display="none";
+ const opts=document.getElementById("options");
+ opts.innerHTML="";
+ q.a.forEach((answer,i)=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=String.fromCharCode(65+i)+". "+answer;
+  b.onclick=()=>choose(i);
+  opts.appendChild(b);
+ });
+}
+
+function choose(i){
+ if(answered)return;
+ answered=true;
+ const q=questions[index];
+ const correct=i===q.x;
+ if(correct){score+=100+streak*20;streak++}
+ else{streak=0}
+ history.push({question:q.q,correct,chosen:q.a[i],answer:q.a[q.x]});
+ document.getElementById("score").textContent=score;
+ document.getElementById("streak").textContent=streak;
+ document.querySelectorAll(".option").forEach((b,j)=>{
+  b.disabled=true;
+  if(j===q.x)b.classList.add("correct");
+  if(j===i&&!correct)b.classList.add("wrong");
+ });
+ const f=document.getElementById("feedback");
+ f.style.display="block";
+ f.innerHTML="<strong>"+(correct?"✓ CORRECT!":"✗ INCORRECT")+"</strong><br>"+q.e;
+ document.getElementById("next").style.display="block";
+ document.getElementById("next").textContent=index===questions.length-1?"SEE RESULTS →":"NEXT QUESTION →";
+}
+
+function nextQuestion(){
+ index++;
+ if(index>=questions.length){finish();return}
+ showQuestion();
+}
+
+function finish(){
+ document.getElementById("quiz").style.display="none";
+ document.getElementById("results").style.display="block";
+ document.getElementById("bar").style.width="100%";
+ const correct=history.filter(h=>h.correct).length;
+ document.getElementById("finalScore").textContent=score;
+ document.getElementById("accuracy").textContent=correct+" / "+questions.length+" correct • "+Math.round(correct/questions.length*100)+"% accuracy";
+ document.getElementById("rank").textContent=score>=2200?"🏆 GEOLOGY LEGEND":score>=1600?"💎 MINERAL MASTER":score>=1000?"🥇 FIELD EXPERT":score>=500?"🔬 GEOLOGY STUDENT":"🪨 KEEP PRACTICING";
+ document.getElementById("review").innerHTML="<h3>QUESTION REVIEW</h3>"+history.map((h,i)=><div class="reviewItem">${h.correct?"✅":"❌"} <b>Q${i+1}:</b> ${h.question}<br>Correct answer: <b>${h.answer}</b></div>).join("");
+}
+
+function restart(){
+ index=0;score=0;streak=0;history=[];
+ document.getElementById("quiz").style.display="block";
+ document.getElementById("results").style.display="none";
+ showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>
