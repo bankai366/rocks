@@ -175,7 +175,7 @@ function finish(){
  document.getElementById("finalScore").textContent=score;
  document.getElementById("accuracy").textContent=correct+" / "+questions.length+" correct • "+Math.round(correct/questions.length*100)+"% accuracy";
  document.getElementById("rank").textContent=score>=2200?"🏆 GEOLOGY LEGEND":score>=1600?"💎 MINERAL MASTER":score>=1000?"🥇 FIELD EXPERT":score>=500?"🔬 GEOLOGY STUDENT":"🪨 KEEP PRACTICING";
- document.getElementById("review").innerHTML="<h3>QUESTION REVIEW</h3>"+history.map((h,i)=><div class="reviewItem">${h.correct?"✅":"❌"} <b>Q${i+1}:</b> ${h.question}<br>Correct answer: <b>${h.answer}</b></div>).join("");
+ document.getElementById("review").innerHTML="<h3>QUESTION REVIEW</h3>"+history.map((h,i)=>`<div class="reviewItem">${h.correct?"✅":"❌"} <b>Q${i+1}:</b> ${h.question}<br>Correct answer: <b>${h.answer}</b></div>`).join("");
 }
 
 function restart(){
